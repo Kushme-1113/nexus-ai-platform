@@ -1,0 +1,58 @@
+{
+  "name": "NexusAI Human-Approved Operations Escalation",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "nexus-approval-webhook",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "webhook-trigger",
+      "name": "NexusAI Approved Action Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{$json.body.event}}",
+              "value2": "nexus.workflow.approved"
+            }
+          ]
+        }
+      },
+      "id": "verify-event",
+      "name": "Verify Approved Event",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [480, 300]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\"status\": \"accepted\", \"tool\": $json.body.tool_name, \"approval_id\": $json.body.approval_id}"
+      },
+      "id": "respond-ok",
+      "name": "Return Delivery Receipt",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [740, 260]
+    }
+  ],
+  "connections": {
+    "NexusAI Approved Action Webhook": {
+      "main": [[{"node": "Verify Approved Event", "type": "main", "index": 0}]]
+    },
+    "Verify Approved Event": {
+      "main": [[{"node": "Return Delivery Receipt", "type": "main", "index": 0}], []]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
